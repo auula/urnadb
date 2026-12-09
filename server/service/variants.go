@@ -113,11 +113,13 @@ func (vs *VariantsServiceImpl) Increment(name string, delta float64) (float64, e
 		return 0, err
 	}
 
-	// 过滤非数值类型
-	if variant.IsBool() || variant.IsString() {
+	// 过滤非数值类型，整数类型先转换为 float64 再运算
+	num, ok := variant.ToFloat64()
+	if !ok {
 		return 0, errors.New("varinat value is bool or string")
 	}
 
+	variant.Value = num
 	res_num := variant.AddFloat64(delta)
 
 	ttl, ok := seg.ExpiresIn()
