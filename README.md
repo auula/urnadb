@@ -214,7 +214,7 @@ ok  	github.com/auula/urnadb/vfs	2.806s
 
 ## 🌟 Stargazers over time
 
-[![Stargazers over time](https://starchart.cc/auula/urnadb.svg?variant=adaptive)](https://starchart.cc/auula/urnadb)
+[![Stargazers over time](https://api.star-history.com/svg?repos=auula/urnadb&type=Date)](https://www.star-history.com/#auula/urnadb&Date)
 
 ---
 
