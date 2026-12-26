@@ -16,6 +16,7 @@ package types
 
 import (
 	"encoding/json"
+	"reflect"
 	"sync"
 
 	"github.com/vmihailenco/msgpack/v5"
@@ -115,6 +116,20 @@ func (v *Variant) AddFloat64(delta float64) float64 {
 	return 0
 }
 
+// ToFloat64 把 msgpack 解码出来的任意数值类型（int8、uint8、int64 等）转换为 float64
+func (v *Variant) ToFloat64() (float64, bool) {
+	rv := reflect.ValueOf(v.Value)
+	switch rv.Kind() {
+	case reflect.Int, reflect.Int8, reflect.Int16, reflect.Int32, reflect.Int64:
+		return float64(rv.Int()), true
+	case reflect.Uint, reflect.Uint8, reflect.Uint16, reflect.Uint32, reflect.Uint64:
+		return float64(rv.Uint()), true
+	case reflect.Float32, reflect.Float64:
+		return rv.Float(), true
+	}
+	return 0, false
+}
+
 func (v *Variant) IsBool() bool {
 	if v.Value == nil {
 		return false
@@ -157,7 +172,7 @@ func (v *Variant) FromBytesSafe(data []byte) error {
 	}
 
 	switch val := raw.(type) {
-	case int, int8, int16, int32, int64, float32, float64:
+	case int, int8, int16, int32, int64, uint, uint8, uint16, uint32, uint64, float32, float64:
 		v.Value = val
 	case string:
 		v.Value = val

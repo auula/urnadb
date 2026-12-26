@@ -455,6 +455,34 @@ func TestVariant_IsNumber(t *testing.T) {
 	}
 }
 
+func TestVariant_ToFloat64(t *testing.T) {
+	tests := []struct {
+		name     string
+		input    any
+		expected float64
+		ok       bool
+	}{
+		{"int8 to float64", int8(-5), -5, true},
+		{"int64 to float64", int64(100), 100, true},
+		{"uint8 to float64", uint8(200), 200, true},
+		{"uint64 to float64", uint64(1 << 40), 1 << 40, true},
+		{"float32 to float64", float32(1.5), 1.5, true},
+		{"float64 to float64", 3.14, 3.14, true},
+		{"string is not number", "hello", 0, false},
+		{"bool is not number", true, 0, false},
+		{"nil is not number", nil, 0, false},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			v := NewVariant(tt.input)
+			result, ok := v.ToFloat64()
+			assert.Equal(t, tt.ok, ok)
+			assert.Equal(t, tt.expected, result)
+		})
+	}
+}
+
 func TestVariant_IsBool(t *testing.T) {
 	tests := []struct {
 		name     string
@@ -508,6 +536,10 @@ func TestVariant_FromBytesSafe(t *testing.T) {
 	}{
 		{"string from bytes", "hello world", "hello world"},
 		{"int64 from bytes", int64(12345), int64(12345)},
+		{"uint8 from bytes", uint8(200), uint8(200)},
+		{"uint16 from bytes", uint16(60000), uint16(60000)},
+		{"uint32 from bytes", uint32(1 << 31), uint32(1 << 31)},
+		{"uint64 from bytes", uint64(1 << 40), uint64(1 << 40)},
 		{"float64 from bytes", 3.14159, 3.14159},
 		{"bool from bytes", true, true},
 	}
